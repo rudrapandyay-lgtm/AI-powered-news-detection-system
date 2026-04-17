@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas — Fact Intelligence Platform</title>
+  <meta name="description" content="Atlas is an AI-powered fact intelligence platform that analyzes news articles for authenticity using machine learning trained on 44,000+ verified news sources." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <span class="logo-wordmark">Atlas</span>
+        <span class="logo-badge">BETA</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#analyzer" class="nav-link">Verify</a></li>
+        <li><a href="#how-it-works" class="nav-link">Methodology</a></li>
+        <li><a href="#model-stats" class="nav-link">Accuracy</a></li>
+      </ul>
+      <a href="#analyzer" class="btn btn-nav">Start Verifying</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-eyebrow">
+      <span class="eyebrow-line"></span>
+      <span class="eyebrow-text">Fact Intelligence Platform</span>
+      <span class="eyebrow-line"></span>
+    </div>
+    <h1 class="hero-title">Navigate the truth<br /><em>in every story.</em></h1>
+    <p class="hero-subtitle">
+      Atlas analyzes news text using machine learning trained on over
+      44,000 verified articles — delivering a credibility verdict in seconds.
+    </p>
+    <div class="hero-cta">
+      <a href="#analyzer" class="btn btn-primary">Verify an Article</a>
+      <a href="#how-it-works" class="btn btn-ghost">Our Methodology</a>
+    </div>
+
+    <!-- Stat strip -->
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hstat-val">44,225</span>
+        <span class="hstat-label">Training Articles</span>
+      </div>
+      <div class="hstat-divider"></div>
+      <div class="hero-stat">
+        <span class="hstat-val">99.45%</span>
+        <span class="hstat-label">Model Accuracy</span>
+      </div>
+      <div class="hstat-divider"></div>
+      <div class="hero-stat">
+        <span class="hstat-val">50,000</span>
+        <span class="hstat-label">TF-IDF Features</span>
+      </div>
+      <div class="hstat-divider"></div>
+      <div class="hero-stat">
+        <span class="hstat-val">Real-time</span>
+        <span class="hstat-label">Analysis Speed</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- TRUST STRIP -->
+  <div class="trust-strip">
+    <div class="trust-inner">
+      <span class="trust-label">Trained on data from</span>
+      <span class="trust-source">Reuters</span>
+      <span class="trust-dot"></span>
+      <span class="trust-source">Associated Press</span>
+      <span class="trust-dot"></span>
+      <span class="trust-source">Washington Post</span>
+      <span class="trust-dot"></span>
+      <span class="trust-source">ISOT Research Dataset</span>
+      <span class="trust-dot"></span>
+      <span class="trust-source">BBC</span>
+    </div>
+  </div>
+
+  <!-- ANALYZER -->
+  <section class="analyzer-section" id="analyzer">
+    <div class="section-eyebrow">Verification Engine</div>
+    <h2 class="section-title">Submit an article<br /><em>for analysis.</em></h2>
+    <p class="section-subtitle">
+      Paste a news headline, paragraph, or full article body below. Atlas will analyze the
+      linguistic patterns and return a credibility verdict with confidence score.
+    </p>
+
+    <div class="analyzer-shell">
+      <!-- Input column -->
+      <div class="analyzer-left">
+        <div class="input-header">
+          <span class="input-label">Article Text</span>
+          <span class="char-count" id="charCount">0 / 5000</span>
+        </div>
+        <textarea
+          id="newsInput"
+          class="news-textarea"
+          placeholder="Paste the news article or headline you want to verify..."
+          maxlength="5000"
+        ></textarea>
+        <div class="input-actions">
+          <div class="sample-pills">
+            <span class="sp-label">Load sample:</span>
+            <button class="sp-btn fake-sp" onclick="loadSample('fake')">Fake</button>
+            <button class="sp-btn real-sp" onclick="loadSample('real')">Real</button>
+          </div>
+          <div class="action-btns">
+            <button class="btn btn-clear" onclick="clearInput()">Clear</button>
+            <button class="btn btn-primary btn-analyze" id="analyzeBtn" onclick="analyzeNews()">
+              <span id="btnText">Verify Now</span>
+              <span id="btnSpinner" class="spinner hidden"></span>
+            </button>
+          </div>
+        </div>
+        <p class="input-hint">Tip: Ctrl + Enter to submit. Longer text yields more accurate results.</p>
+      </div>
+
+      <!-- Result column -->
+      <div class="analyzer-right">
+
+        <!-- Idle -->
+        <div class="verdict-idle" id="resultIdle">
+          <div class="idle-inner">
+            <div class="idle-ring"></div>
+            <p class="idle-headline">Awaiting submission</p>
+            <p class="idle-sub">Paste an article and click Verify Now to receive a credibility analysis.</p>
+          </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="verdict-loading hidden" id="resultLoading">
+          <div class="loading-steps" id="loadingSteps">
+            <div class="ls-step active" id="ls1">Preprocessing text</div>
+            <div class="ls-step" id="ls2">Extracting TF-IDF features</div>
+            <div class="ls-step" id="ls3">Running classifier</div>
+            <div class="ls-step" id="ls4">Computing confidence</div>
+          </div>
+        </div>
+
+        <!-- Result -->
+        <div class="verdict-result hidden" id="resultContent">
+
+          <div class="vr-top">
+            <div class="verdict-chip" id="verdictChip">
+              <span class="vc-dot" id="vcDot"></span>
+              <span class="vc-text" id="vcText">REAL</span>
+            </div>
+            <div class="verdict-headline" id="verdictHeadline">Credible</div>
+            <p class="verdict-sub" id="verdictSub"></p>
+          </div>
+
+          <div class="vr-meter">
+            <div class="meter-labels">
+              <span class="ml-fake">Fabricated</span>
+              <span class="ml-real">Authentic</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" id="meterFill"></div>
+              <div class="meter-needle" id="meterNeedle"></div>
+            </div>
+            <div class="meter-val" id="meterVal">—</div>
+          </div>
+
+          <div class="vr-breakdown">
+            <div class="breakdown-row">
+              <span class="br-label">Authenticity Score</span>
+              <div class="br-bar-wrap"><div class="br-bar real-bar" id="realBar"></div></div>
+              <span class="br-val" id="realProb">—</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="br-label">Fabrication Score</span>
+              <div class="br-bar-wrap"><div class="br-bar fake-bar" id="fakeBar"></div></div>
+              <span class="br-val" id="fakeProb">—</span>
+            </div>
+          </div>
+
+          <div class="vr-disclaimer">
+            Atlas uses statistical NLP modeling. Always cross-reference findings with primary sources.
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div class="verdict-error hidden" id="resultError">
+          <p class="ve-code">ERROR</p>
+          <p class="ve-msg" id="errorMsg">Could not reach the analysis engine.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- METHODOLOGY / HOW IT WORKS -->
+  <section class="method-section" id="how-it-works">
+    <div class="method-inner">
+      <div class="method-left">
+        <div class="section-eyebrow">Methodology</div>
+        <h2 class="section-title">A rigorous<br /><em>approach to truth.</em></h2>
+        <p class="method-desc">
+          Atlas does not rely on blacklists or human editorial judgment.
+          Every analysis is driven by a machine learning model trained
+          end-to-end on a balanced corpus of verified real and fabricated news.
+        </p>
+        <p class="method-desc">
+          The model learns linguistic patterns — vocabulary choice, sentence structure,
+          narrative framing — that statistically distinguish
+          authentic journalism from fabricated content.
+        </p>
+        <div class="method-tags">
+          <span class="mtag">Logistic Regression</span>
+          <span class="mtag">TF-IDF Vectorizer</span>
+          <span class="mtag">Bigram Features</span>
+          <span class="mtag">50k Feature Space</span>
+          <span class="mtag">ISOT Dataset</span>
+        </div>
+      </div>
+      <div class="method-right">
+        <div class="pipeline-card">
+          <div class="pc-title">Analysis Pipeline</div>
+          <div class="pc-steps">
+            <div class="pc-step">
+              <div class="pcs-num">01</div>
+              <div class="pcs-body">
+                <div class="pcs-name">Text Ingestion</div>
+                <div class="pcs-desc">Raw article text is cleaned, normalized, and stripped of formatting artifacts.</div>
+              </div>
+            </div>
+            <div class="pc-connector"></div>
+            <div class="pc-step">
+              <div class="pcs-num">02</div>
+              <div class="pcs-body">
+                <div class="pcs-name">TF-IDF Vectorization</div>
+                <div class="pcs-desc">Text is transformed into a 50,000-dimensional numerical vector using uni and bigram frequencies.</div>
+              </div>
+            </div>
+            <div class="pc-connector"></div>
+            <div class="pc-step">
+              <div class="pcs-num">03</div>
+              <div class="pcs-body">
+                <div class="pcs-name">Logistic Classification</div>
+                <div class="pcs-desc">A trained Logistic Regression model maps feature vectors to FAKE/REAL probability estimates.</div>
+              </div>
+            </div>
+            <div class="pc-connector"></div>
+            <div class="pc-step highlighted">
+              <div class="pcs-num">04</div>
+              <div class="pcs-body">
+                <div class="pcs-name">Credibility Verdict</div>
+                <div class="pcs-desc">The highest-confidence class is returned with a calibrated probability score.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODEL PERFORMANCE -->
+  <section class="perf-section" id="model-stats">
+    <div class="section-eyebrow">Model Accuracy</div>
+    <h2 class="section-title">Performance <em>metrics.</em></h2>
+    <p class="section-subtitle">
+      Evaluated on 8,000 held-out articles from the ISOT dataset, unseen during training.
+    </p>
+
+    <div class="perf-grid">
+      <div class="perf-card" id="statAccuracy">
+        <div class="pc-loading">Loading</div>
+      </div>
+      <div class="perf-card" id="statPrecision">
+        <div class="pc-loading">Loading</div>
+      </div>
+      <div class="perf-card" id="statRecall">
+        <div class="pc-loading">Loading</div>
+      </div>
+      <div class="perf-card" id="statF1">
+        <div class="pc-loading">Loading</div>
+      </div>
+    </div>
+
+    <div class="perf-meta" id="perfMeta"></div>
+
+    <div class="retrain-bar">
+      <div class="rtb-text">
+        <p class="rtb-title">Retrain the model</p>
+        <p class="rtb-desc">Re-run training on the full ISOT corpus to refresh all metrics.</p>
+      </div>
+      <button class="btn btn-outline" id="retrainBtn" onclick="retrainModel()">
+        <span id="retrainText">Retrain</span>
+        <span id="retrainSpinner" class="spinner hidden"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="ft-brand">
+          <span class="footer-logo">Atlas</span>
+          <p class="ft-tagline">Fact Intelligence Platform</p>
+        </div>
+        <div class="ft-links">
+          <a href="#analyzer" class="ft-link">Verify</a>
+          <a href="#how-it-works" class="ft-link">Methodology</a>
+          <a href="#model-stats" class="ft-link">Accuracy</a>
+        </div>
+      </div>
+      <div class="footer-divider"></div>
+      <div class="footer-bottom">
+        <p class="fb-tech">Built with Python · Flask · Scikit-Learn · ISOT Dataset</p>
+        <p class="fb-disclaimer">Atlas is an educational research tool. Verdicts are probabilistic, not definitive. Always verify news with multiple credible sources.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

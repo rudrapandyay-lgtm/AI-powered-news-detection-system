@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Model files (if they are too large, but these seem small)
+# fake_news_model.pkl
+# tfidf_vectorizer.pkl
+
+# DS_Store
+.DS_Store
+
+# IDEs
+.vscode/
+.idea/
